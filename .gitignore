@@ -1,0 +1,19 @@
+#maven y Spring boot
+backend/target/
+*.jar
+*.war
+*.class
+backend/src/main/resources/application.properties
+backend/src/main/resources/application-local.properties
+# Planos de prueba
+uploads/
+*.tmp
+
+# IDEs y sistema
+.idea/
+*.iml
+.vscode/
+nbproject/
+.DS_Store
+Thumbs.db
+*.log
