@@ -1,0 +1,10 @@
+spring.application.name=kipured-backend
+server.port=8080
+
+spring.datasource.url=jdbc:postgresql://localhost:5432/kipured_db
+spring.datasource.username=postgres
+spring.datasource.password=TU_CONTRASENA_LOCAL
+
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
