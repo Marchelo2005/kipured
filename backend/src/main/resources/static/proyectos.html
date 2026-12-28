@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KipuRed v1.1 - Proyectos Wi-Fi</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-left">
+            <div class="brand">
+                KipuRed <span class="brand-version">v1.1</span>
+            </div>
+            <nav class="header-nav" aria-label="Navegación principal">
+                <a class="nav-link active" href="/proyectos.html">Proyectos</a>
+                <a class="nav-link" href="/editor.html">Editor 2D</a>
+                <a id="nav-admin-link" class="nav-link hidden" href="/admin.html">Catálogos (Admin)</a>
+            </nav>
+        </div>
+        <div class="header-user">
+            <span id="header-user-name" class="user-name">Cargando...</span>
+            <span id="header-user-role" class="role-badge">---</span>
+            <button id="btn-logout" type="button" class="btn btn-outline-light">Cerrar Sesión</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Mis Proyectos de Cobertura Wi-Fi</h1>
+                <p class="page-subtitle">Módulo asignado a Carlos (RF-01: crear, editar, duplicar y abrir proyectos en el editor 2D).</p>
+            </div>
+            <div>
+                <button id="btn-nuevo-proyecto" type="button" class="btn btn-primary">+ Nuevo Proyecto</button>
+            </div>
+        </div>
+
+        <section class="card">
+            <h2 class="card-title">Listado de Proyectos</h2>
+            <div id="proyectos-feedback" class="alert alert-info hidden"></div>
+
+            <!-- TODO (Carlos): Reemplazar contenido base con el renderizado dinámico desde GET /api/proyectos -->
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Proyecto</th>
+                        <th>Cliente</th>
+                        <th>Inmueble</th>
+                        <th>Ubicación</th>
+                        <th>Última actualización</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-proyectos-body">
+                    <tr>
+                        <td colspan="6">
+                            <div class="todo-box">
+                                <strong>Territorio de Carlos (proyectos.html + js/proyectos.js + ProyectoController.java):</strong>
+                                <ul>
+                                    <li>Listar proyectos del usuario desde <code>GET /api/proyectos</code>.</li>
+                                    <li>Modal o formulario para crear (<code>POST /api/proyectos</code>) y editar (<code>PUT /api/proyectos/{id}</code>).</li>
+                                    <li>Botones por fila: Abrir en Editor (<code>/editor.html?proyectoId={id}</code>), Duplicar (<code>POST /api/proyectos/{id}/duplicar</code>) y Eliminar (<code>DELETE /api/proyectos/{id}</code>).</li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/proyectos.js"></script>
+</body>
+</html>
