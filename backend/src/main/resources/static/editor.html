@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KipuRed v1.1 - Editor 2D y Simulador Wi-Fi</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-left">
+            <div class="brand">
+                KipuRed <span class="brand-version">v1.1</span>
+            </div>
+            <nav class="header-nav" aria-label="Navegación principal">
+                <a class="nav-link" href="/proyectos.html">Proyectos</a>
+                <a class="nav-link active" href="/editor.html">Editor 2D</a>
+                <a id="nav-admin-link" class="nav-link hidden" href="/admin.html">Catálogos (Admin)</a>
+            </nav>
+        </div>
+        <div class="header-user">
+            <span id="header-user-name" class="user-name">Cargando...</span>
+            <span id="header-user-role" class="role-badge">---</span>
+            <button id="btn-logout" type="button" class="btn btn-outline-light">Cerrar Sesión</button>
+        </div>
+    </header>
+
+    <main class="editor-layout">
+        <aside class="editor-sidebar">
+            <section class="sidebar-section">
+                <h3>Proyecto Activo</h3>
+                <p id="editor-proyecto-info" class="page-subtitle">Sin proyecto seleccionado (?proyectoId=...)</p>
+            </section>
+
+            <!-- ==================== TERRITORIO DE MARCELO (RF-02 a RF-05) ==================== -->
+            <section class="sidebar-section">
+                <h3>Plano, Calibración y Geometría (Marcelo)</h3>
+                <div class="todo-box">
+                    <strong>TODO (Marcelo):</strong>
+                    <ul>
+                        <li>RF-02: Subir plano PNG/JPG y control de opacidad (0.10–1.00).</li>
+                        <li>RF-03: Herramienta de calibración métrica (2 puntos + longitud en metros).</li>
+                        <li>RF-04: Selector de material desde <code>/api/catalogos/materiales</code> y trazado de muros.</li>
+                        <li>RF-05: Selector de AP desde <code>/api/catalogos/aps</code> y ubicación en plano.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ==================== TERRITORIO DE JOSE (RF-06 y RF-07) ==================== -->
+            <section class="sidebar-section">
+                <h3>Simulación Multi-Wall e Informe PDF (Jose)</h3>
+                <div class="todo-box">
+                    <strong>TODO (Jose):</strong>
+                    <ul>
+                        <li>RF-06: Selector de banda (2.4 GHz / 5 GHz), margen de seguridad (dB) y tamaño de celda (px).</li>
+                        <li>Motor Multi-Wall (FSPL + pérdidas de muros), mapa de calor y métricas (% óptima, % media, % zonas muertas, ms).</li>
+                        <li>Persistir resultado vía <code>POST /api/planos/{planoId}/simulaciones</code>.</li>
+                        <li>RF-07: Exportar PDF con jsPDF + AutoTable y registrar auditoría en <code>POST /api/proyectos/{proyectoId}/informes</code>.</li>
+                    </ul>
+                </div>
+            </section>
+        </aside>
+
+        <section class="editor-canvas-area">
+            <div class="canvas-toolbar">
+                <span id="estado-visor">Visor 2D inicializado — listo para integración de Marcelo y Jose.</span>
+                <span id="coords-cursor">x: 0 px, y: 0 px</span>
+            </div>
+            <div class="canvas-viewport">
+                <canvas id="canvas-plano" width="900" height="580"></canvas>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/visor2d.js"></script>
+    <script src="/js/editor.js"></script>
+</body>
+</html>

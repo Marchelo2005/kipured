@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KipuRed v1.1 - Administración de Catálogos</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-left">
+            <div class="brand">
+                KipuRed <span class="brand-version">v1.1</span>
+            </div>
+            <nav class="header-nav" aria-label="Navegación principal">
+                <a class="nav-link" href="/proyectos.html">Proyectos</a>
+                <a class="nav-link" href="/editor.html">Editor 2D</a>
+                <a id="nav-admin-link" class="nav-link active" href="/admin.html">Catálogos (Admin)</a>
+            </nav>
+        </div>
+        <div class="header-user">
+            <span id="header-user-name" class="user-name">Cargando...</span>
+            <span id="header-user-role" class="role-badge admin">ADMIN</span>
+            <button id="btn-logout" type="button" class="btn btn-outline-light">Cerrar Sesión</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Administración de Catálogos Técnicos</h1>
+                <p class="page-subtitle">Módulo asignado a Karen (RF-08: materiales de muros y puntos de acceso Wi-Fi — sin precios ni cableado).</p>
+            </div>
+        </div>
+
+        <div id="admin-feedback" class="alert alert-info hidden"></div>
+
+        <div class="grid-2">
+            <section class="card">
+                <div class="page-header">
+                    <h2 class="card-title">Catálogo de Materiales de Muros</h2>
+                    <button id="btn-nuevo-material" type="button" class="btn btn-primary">+ Material</button>
+                </div>
+                <div id="contenedor-materiales" class="todo-box">
+                    <strong>Territorio de Karen — Materiales (/api/admin/materiales):</strong>
+                    <ul>
+                        <li>Tabla de materiales: nombre, color hex, grosor visual (1–12 px), atenuación 2.4 GHz (dB), atenuación 5 GHz (dB) y estado activo.</li>
+                        <li>Formulario crear/editar y botón activar/desactivar (<code>PATCH /api/admin/materiales/{id}/estado</code>).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="page-header">
+                    <h2 class="card-title">Catálogo de Puntos de Acceso (APs)</h2>
+                    <button id="btn-nuevo-ap" type="button" class="btn btn-primary">+ Modelo AP</button>
+                </div>
+                <div id="contenedor-aps" class="todo-box">
+                    <strong>Territorio de Karen — Puntos de Acceso (/api/admin/aps):</strong>
+                    <ul>
+                        <li>Tabla de APs: marca, modelo, estándar Wi-Fi, potencia Tx (1–36 dBm), ganancia antena (0–20 dBi), bandas 2.4/5 GHz y estado activo.</li>
+                        <li>Formulario crear/editar y botón activar/desactivar (<code>PATCH /api/admin/aps/{id}/estado</code>).</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+</html>

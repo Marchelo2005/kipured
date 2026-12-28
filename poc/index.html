@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KipuRed v1.1 — PoC Aislada Multi-Wall Wi-Fi 2D (R-04)</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --panel: #ffffff;
+            --surface: #f8fafc;
+            --border: #cbd5e1;
+            --text: #0f172a;
+            --muted: #475569;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #16a34a;
+            --warn: #eab308;
+            --danger: #dc2626;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+            background: #e2e8f0;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            background: var(--bg);
+            color: #f8fafc;
+            padding: 0.7rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        header h1 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .badge {
+            font-size: 0.72rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.2);
+            color: #7dd3fc;
+            font-weight: 600;
+        }
+        .header-meta {
+            font-size: 0.82rem;
+            color: #94a3b8;
+        }
+        .workspace {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 0.85rem;
+            padding: 0.85rem;
+            flex: 1;
+            min-height: 0;
+        }
+        .sidebar {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.9rem;
+            overflow-y: auto;
+            max-height: calc(100vh - 76px);
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+        .section {
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.85rem;
+        }
+        .section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .section h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            margin-bottom: 0.55rem;
+        }
+        .field {
+            margin-bottom: 0.55rem;
+        }
+        .field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        .field input[type="number"],
+        .field input[type="text"],
+        .field input[type="file"],
+        .field select {
+            width: 100%;
+            padding: 0.4rem 0.55rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.84rem;
+            background: #ffffff;
+        }
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        .btn {
+            padding: 0.45rem 0.7rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text);
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .btn:hover:not(:disabled) { background: #f1f5f9; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+        .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+        .btn-success {
+            background: var(--success);
+            border-color: var(--success);
+            color: #ffffff;
+        }
+        .btn-success:hover:not(:disabled) { background: #15803d; }
+        .btn-danger {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff;
+        }
+        .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+        .btn-tool.active {
+            background: #1e293b;
+            border-color: #1e293b;
+            color: #ffffff;
+        }
+        .status-msg {
+            font-size: 0.8rem;
+            padding: 0.45rem 0.6rem;
+            border-radius: 6px;
+            margin-top: 0.45rem;
+            display: none;
+        }
+        .status-msg.show { display: block; }
+        .status-msg.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .status-msg.ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+        .status-msg.info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.4rem;
+            margin-top: 0.5rem;
+        }
+        .metric-card {
+            background: var(--surface);
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 0.45rem;
+            text-align: center;
+        }
+        .metric-card .val {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .metric-card .lbl {
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+        .metric-opt .val { color: #16a34a; }
+        .metric-med .val { color: #ca8a04; }
+        .metric-dead .val { color: #dc2626; }
+        .sim-meta {
+            margin-top: 0.45rem;
+            font-size: 0.78rem;
+            color: var(--muted);
+            font-family: Consolas, monospace;
+        }
+        .item-list {
+            max-height: 120px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 0.35rem;
+            background: var(--surface);
+            font-size: 0.78rem;
+        }
+        .item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            padding: 0.25rem 0.3rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .item-row:last-child { border-bottom: none; }
+        .item-del {
+            background: transparent;
+            border: none;
+            color: var(--danger);
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0 0.25rem;
+        }
+        .swatch {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+        .canvas-panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            max-height: calc(100vh - 76px);
+        }
+        .canvas-bar {
+            padding: 0.55rem 0.9rem;
+            border-bottom: 1px solid #e2e8f0;
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            font-size: 0.8rem;
+        }
+        .legend {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.76rem;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+        .canvas-stage {
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #cbd5e1;
+            padding: 0.85rem;
+        }
+        #poc-canvas {
+            background: #ffffff;
+            border: 1px solid #64748b;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+            cursor: crosshair;
+        }
+        .probe-bar {
+            padding: 0.45rem 0.9rem;
+            border-top: 1px solid #e2e8f0;
+            background: var(--surface);
+            font-size: 0.79rem;
+            font-family: Consolas, monospace;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            color: var(--muted);
+        }
+        @media (max-width: 980px) {
+            .workspace { grid-template-columns: 1fr; }
+            .sidebar, .canvas-panel { max-height: none; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>
+            KipuRed v1.1 — PoC Multi-Wall Wi-Fi 2D
+            <span class="badge">R-04 Aislada</span>
+        </h1>
+        <div class="header-meta">
+            HTML5 Canvas + FSPL + Atenuación de Muros (2.4 / 5 GHz) + Informe PDF (jsPDF + AutoTable)
+        </div>
+    </header>
+
+    <div class="workspace">
+        <aside class="sidebar">
+            <!-- 1. Plano PNG/JPG -->
+            <section class="section">
+                <h2>1. Plano 2D (Solo PNG / JPG)</h2>
+                <div class="field">
+                    <label for="input-plano">Cargar archivo de plano (.png, .jpg, .jpeg)</label>
+                    <input id="input-plano" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+                </div>
+                <div class="btn-group">
+                    <button id="btn-demo-plano" type="button" class="btn">Cargar oficina de muestra</button>
+                    <button id="btn-demo-escenario" type="button" class="btn">Cargar escenario completo</button>
+                </div>
+                <div class="field" style="margin-top: 0.55rem;">
+                    <label for="input-opacidad">Opacidad del plano: <span id="lbl-opacidad">1.00</span></label>
+                    <input id="input-opacidad" type="range" min="0.10" max="1.00" step="0.05" value="1.00" style="width:100%;">
+                </div>
+                <div id="msg-plano" class="status-msg"></div>
+            </section>
+
+            <!-- 2. Modo de herramienta y Calibración -->
+            <section class="section">
+                <h2>2. Herramienta Activa y Calibración</h2>
+                <div class="btn-group" style="margin-bottom: 0.55rem;">
+                    <button id="tool-calibrar" type="button" class="btn btn-tool">Calibrar escala</button>
+                    <button id="tool-muro" type="button" class="btn btn-tool active">Trazar muro</button>
+                    <button id="tool-ap" type="button" class="btn btn-tool">Colocar AP</button>
+                </div>
+                <div class="field">
+                    <label for="input-cal-metros">Longitud real del segmento de calibración (m)</label>
+                    <input id="input-cal-metros" type="number" min="0.5" max="500" step="0.5" value="10">
+                </div>
+                <div id="info-escala" class="sim-meta">Escala: sin calibrar (use "Calibrar escala" y marque 2 puntos)</div>
+            </section>
+
+            <!-- 3. Trazado de Muros -->
+            <section class="section">
+                <h2>3. Muros por Material (<span id="count-muros">0</span>)</h2>
+                <div class="field">
+                    <label for="select-material">Material del muro</label>
+                    <select id="select-material"></select>
+                </div>
+                <div class="btn-group" style="margin-bottom: 0.45rem;">
+                    <button id="btn-undo-muro" type="button" class="btn">Deshacer último</button>
+                    <button id="btn-clear-muros" type="button" class="btn">Limpiar muros</button>
+                </div>
+                <div id="lista-muros" class="item-list">Sin muros trazados.</div>
+            </section>
+
+            <!-- 4. Puntos de Acceso -->
+            <section class="section">
+                <h2>4. Puntos de Acceso (<span id="count-aps">0</span>)</h2>
+                <div class="field">
+                    <label for="select-ap-modelo">Modelo de AP (Catálogo técnico)</label>
+                    <select id="select-ap-modelo"></select>
+                </div>
+                <div class="field">
+                    <label for="input-tx-custom">Potencia Tx personalizada (dBm, opcional 1–36)</label>
+                    <input id="input-tx-custom" type="number" min="1" max="36" step="0.5" placeholder="Usar valor del modelo">
+                </div>
+                <div class="btn-group" style="margin-bottom: 0.45rem;">
+                    <button id="btn-clear-aps" type="button" class="btn">Limpiar APs</button>
+                </div>
+                <div id="lista-aps" class="item-list">Sin APs ubicados.</div>
+            </section>
+
+            <!-- 5. Simulación Multi-Wall y PDF -->
+            <section class="section">
+                <h2>5. Simulación Multi-Wall e Informe PDF</h2>
+                <div class="row-2">
+                    <div class="field">
+                        <label for="select-banda">Banda Wi-Fi</label>
+                        <select id="select-banda">
+                            <option value="2.4GHz">2.4 GHz (2437 MHz)</option>
+                            <option value="5GHz">5 GHz (5200 MHz)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="select-celda">Celda (px)</label>
+                        <select id="select-celda">
+                            <option value="4">4 px (Alta)</option>
+                            <option value="6">6 px</option>
+                            <option value="8" selected>8 px (Estándar)</option>
+                            <option value="12">12 px</option>
+                            <option value="16">16 px (Rápida)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="field">
+                        <label for="input-margen">Margen seguridad (dB)</label>
+                        <input id="input-margen" type="number" min="0" max="20" step="0.5" value="0">
+                    </div>
+                    <div class="field">
+                        <label for="input-umbral-opt">Óptimo / Medio (dBm)</label>
+                        <div class="row-2">
+                            <input id="input-umbral-opt" type="number" min="-90" max="-30" value="-65" title="Umbral óptimo dBm">
+                            <input id="input-umbral-med" type="number" min="-100" max="-40" value="-75" title="Umbral medio dBm">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group" style="margin-top: 0.35rem;">
+                    <button id="btn-simular" type="button" class="btn btn-primary" style="flex:1;">Simular Cobertura</button>
+                    <button id="btn-export-pdf" type="button" class="btn btn-success" disabled>Exportar PDF</button>
+                </div>
+
+                <div id="msg-sim" class="status-msg"></div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card metric-opt">
+                        <div id="val-opt" class="val">--%</div>
+                        <div class="lbl">Óptima</div>
+                    </div>
+                    <div class="metric-card metric-med">
+                        <div id="val-med" class="val">--%</div>
+                        <div class="lbl">Media</div>
+                    </div>
+                    <div class="metric-card metric-dead">
+                        <div id="val-dead" class="val">--%</div>
+                        <div class="lbl">Zona muerta</div>
+                    </div>
+                </div>
+                <div id="sim-meta" class="sim-meta">Tiempo de cálculo: -- ms | Celdas: --</div>
+            </section>
+        </aside>
+
+        <main class="canvas-panel">
+            <div class="canvas-bar">
+                <strong id="lbl-instruccion">Modo Trazar Muro: clic en punto inicial y clic en punto final (ESC cancela).</strong>
+                <div class="legend">
+                    <span class="legend-item"><span class="legend-dot" style="background:#22c55e;"></span>Óptima (&ge; -65 dBm)</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#eab308;"></span>Media (-75 a -65 dBm)</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#ef4444;"></span>Zona muerta (&lt; -75 dBm)</span>
+                </div>
+            </div>
+            <div class="canvas-stage">
+                <canvas id="poc-canvas" width="840" height="540"></canvas>
+            </div>
+            <div class="probe-bar">
+                <span id="probe-pos">Posición: (0.00 m, 0.00 m)</span>
+                <span id="probe-rssi">Señal estimada: ejecute la simulación para inspeccionar RSSI (dBm)</span>
+            </div>
+        </main>
+    </div>
+
+    <!-- jsPDF y jsPDF-AutoTable vía CDN (R-04) -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+    <script src="poc.js"></script>
+</body>
+</html>
